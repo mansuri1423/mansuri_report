@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Timetable & Admit Card</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .main-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            width: 100%;
+        }
+        
+        .controls {
+            background-color: white;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            width: 100%;
+        }
+        
+        .json-upload-section {
+            background-color: white;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            width: 100%;
+        }
+        
+        .json-upload-section h3 {
+            width: 100%;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .json-textarea-container {
+            width: 100%;
+            position: relative;
+        }
+        
+        .json-textarea-container label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .json-upload-section textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            padding-right: 40px; /* Space for copy button */
+        }
+        
+        .copy-json-btn {
+            position: absolute;
+            right: 5px;
+            top: 25px;
+            padding: 4px 8px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 10px;
+        }
+        
+        .copy-json-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        button {
+            padding: 10px 16px;
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-size: 14px;
+            min-height: 38px;
+        }
+        
+        button:hover {
+            background-color: #1a252f;
+        }
+        
+        select, input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            min-height: 38px;
+        }
+        
+        .a4-container {
+            width: 210mm;
+            min-height: 297mm;
+            background-color: white;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            padding: 10mm;
+            margin: 0 auto;
+            position: relative;
+            border: 1px solid #ccc;
+            flex: 1;
+            min-width: 210mm;
+        }
+        
+        .card {
+            width: 100%;
+            border: 2px solid #333;
+            border-radius: 5px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            background-color: #f5f5f5;
+            color: #000;
+            padding: 8px;
+            text-align: center;
+            border-bottom: 2px solid #333;
+        }
+        
+        .header h1 {
+            font-size: 18px;
+            margin-bottom: 3px;
+        }
+        
+        .header h2 {
+            font-size: 14px;
+            font-weight: normal;
+        }
+        
+        .content {
+            display: flex;
+            flex: 1;
+            gap: 10px;
+            padding: 8px;
+        }
+        
+        .timetable-section {
+            flex: 3;
+            border: 1px solid #666;
+            border-radius: 3px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .admit-card-section {
+            flex: 2;
+            border: 1px solid #666;
+            border-radius: 3px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        .section-title {
+            background-color: #e0e0e0;
+            color: #000;
+            padding: 6px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+            border-bottom: 1px solid #999;
+        }
+        
+        .table-container {
+            flex: 1;
+            overflow: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+        
+        th, td {
+            padding: 6px 3px;
+            text-align: center;
+            border: 1px solid #999;
+        }
+        
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .student-info {
+            padding: 8px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        
+        .info-row {
+            display: flex;
+            margin-bottom: 6px;
+            border-bottom: 1px dashed #ddd;
+            padding-bottom: 4px;
+            position: relative;
+        }
+        
+        .info-label {
+            flex: 1;
+            font-weight: bold;
+            color: #000;
+            font-size: 11px;
+        }
+        
+        .info-value {
+            flex: 2;
+            color: #333;
+            font-size: 11px;
+        }
+        
+        .signature-area {
+            display: flex;
+            justify-content: flex-end;
+            padding: 4px;
+            margin-top: auto;
+        }
+        
+        .principal-signature {
+            text-align: right;
+            margin-top: 10px;
+        }
+        
+        .signature-line {
+            display: inline-block;
+            width: 150px;
+            border-bottom: 1px solid #333;
+            margin-top: 5px;
+        }
+        
+        .footer {
+            background-color: #e0e0e0;
+            color: #000;
+            padding: 6px;
+            text-align: center;
+            font-size: 9px;
+            border-top: 1px solid #999;
+        }
+        
+        .edit-mode .editable {
+            border: 1px dashed #3498db;
+            padding: 2px;
+            margin: -2px;
+            min-height: 16px;
+        }
+        
+        .records-list {
+            background-color: white;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            flex: 1;
+            min-width: 300px;
+            max-width: 400px;
+            height: fit-content;
+        }
+        
+        .record-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .record-item:last-child {
+            border-bottom: none;
+        }
+        
+        .editable[contenteditable="true"]:focus {
+            outline: 2px solid #3498db;
+            background-color: #f0f8ff;
+        }
+        
+        /* Print styles for two cards per page - FIXED */
+@media print {
+    body {
+        background: white;
+        padding: 0;
+        margin: 0;
+        width: 210mm;
+        height: 297mm;
+        font-size: 9pt !important;
+    }
+    
+    .controls, .records-list, .json-upload-section {
+        display: none;
+    }
+    
+    .normal-view {
+        display: none;
+    }
+    
+    .print-preview {
+        display: block !important;
+        width: 210mm;
+        height: 297mm;
+    }
+    
+    .print-page {
+        width: 210mm;
+        height: 297mm;
+        page-break-after: always;
+        padding: 4mm 5mm; /* Balanced padding */
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 3mm;
+    }
+    
+    .print-card {
+        width: 100%;
+        height: 140mm; /* Perfect height for 2 cards on A4 */
+        border: 1px solid #333;
+        border-radius: 3px;
+        page-break-inside: avoid;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        font-size: 8pt;
+    }
+    
+    /* HEADER - Optimized for school name */
+    .print-card .header {
+        padding: 3mm 2mm;
+        background-color: #f5f5f5;
+        border-bottom: 1px solid #333;
+        min-height: 12mm;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    
+    .print-card .header h1 {
+        font-size: 10pt;
+        margin-bottom: 0.5mm;
+        line-height: 1.1;
+        font-weight: bold;
+    }
+    
+    .print-card .header h2 {
+        font-size: 8pt;
+        line-height: 1.1;
+        font-weight: normal;
+    }
+    
+    /* CONTENT AREA - Precise distribution */
+    .print-card .content {
+        padding: 2mm;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 2mm;
+        min-height: 115mm;
+    }
+    
+    /* ADMIT CARD SECTION - Exactly for 6 fields + principal */
+    .print-card .admit-card-section {
+        order: 1;
+        flex: 0 0 50mm; /* Fixed height for 6 fields + signature */
+        border: 0.5px solid #666;
+        border-radius: 2px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    
+    .print-card .admit-card-section .section-title {
+        background-color: #e0e0e0;
+        padding: 1.5mm;
+        text-align: center;
+        font-size: 8pt;
+        font-weight: bold;
+        border-bottom: 0.5px solid #999;
+    }
+    
+    .print-card .admit-card-section .student-info {
+        padding: 1mm 2mm;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 45mm;
+    }
+    
+    /* Exactly 6 info rows + signature area */
+    .print-card .info-row {
+        display: flex;
+        margin-bottom: 0.8mm;
+        padding-bottom: 0.8mm;
+        min-height: 5mm;
+        border-bottom: 0.3px dashed #ddd;
+        align-items: center;
+    }
+    
+    .print-card .info-label {
+        flex: 1;
+        font-size: 7pt;
+        font-weight: bold;
+        line-height: 1;
+    }
+    
+    .print-card .info-value {
+        flex: 2;
+        font-size: 7pt;
+        line-height: 1;
+    }
+    
+    .print-card .signature-area {
+        margin-top: auto;
+        padding-top: 1mm;
+        min-height: 8mm;
+    }
+    
+    .print-card .principal-signature {
+        text-align: right;
+        font-size: 6.5pt;
+    }
+    
+    .print-card .signature-line {
+        display: inline-block;
+        width: 60mm;
+        border-bottom: 0.5px solid #333;
+        margin-top: 0.5mm;
+    }
+    
+    /* TIMETABLE SECTION - Exactly for header + 8 rows */
+    .print-card .timetable-section {
+        order: 2;
+        flex: 0 0 60mm; /* Fixed height for header + 8 rows */
+        border: 0.5px solid #666;
+        border-radius: 2px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    
+    .print-card .timetable-section .section-title {
+        background-color: #e0e0e0;
+        padding: 1.5mm;
+        text-align: center;
+        font-size: 8pt;
+        font-weight: bold;
+        border-bottom: 0.5px solid #999;
+    }
+    
+    .print-card .timetable-section .table-container {
+        flex: 1;
+        overflow: hidden;
+    }
+    
+    .print-card table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 6.5pt;
+        line-height: 1;
+        height: 100%;
+    }
+    
+    .print-card th, .print-card td {
+        padding: 1mm 0.5mm;
+        text-align: center;
+        border: 0.5px solid #999;
+        line-height: 1;
+        height: 5.5mm; /* Perfect height for 8 rows + header */
+    }
+    
+    .print-card th {
+        background-color: #f2f2f2;
+        font-weight: bold;
+        font-size: 6.5pt;
+    }
+    
+    .print-card tr:nth-child(even) {
+        background-color: #f9f9f9;
+    }
+    
+    /* FOOTER */
+    .print-card .footer {
+        padding: 1.5mm;
+        font-size: 6pt;
+        text-align: center;
+        background-color: #e0e0e0;
+        border-top: 0.5px solid #999;
+        min-height: 5mm;
+        line-height: 1;
+    }
+    
+    .edit-mode .editable {
+        border: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    /* Ensure perfect vertical alignment */
+    .print-page {
+        box-sizing: border-box;
+    }
+    
+    .print-card * {
+        box-sizing: border-box;
+    }
+}
+        
+        /* Styles for print preview */
+        .print-preview {
+            display: none;
+        }
+        
+        /* Responsive styles */
+        @media (max-width: 1200px) {
+            .main-container {
+                flex-direction: column;
+            }
+            
+            .a4-container {
+                width: 100%;
+                max-width: 210mm;
+                margin: 0 auto;
+            }
+            
+            .records-list {
+                max-width: 100%;
+                margin-top: 20px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .a4-container {
+                padding: 5mm;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .content {
+                flex-direction: column;
+            }
+            
+            .timetable-section, .admit-card-section {
+                flex: none;
+            }
+            
+            .header h1 {
+                font-size: 16px;
+            }
+            
+            .header h2 {
+                font-size: 12px;
+            }
+        }
+        
+        /* JSON upload styling */
+        .json-upload-buttons {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+        
+        .json-upload-buttons button {
+            flex: 1;
+        }
+        
+        .clear-storage-btn {
+            background-color: #e74c3c;
+        }
+        
+        .clear-storage-btn:hover {
+            background-color: #c0392b;
+        }
+        
+        /* Edit mode controls */
+        .edit-controls {
+            display: none;
+            margin-top: 5px;
+            gap: 5px;
+        }
+        
+        .edit-mode .edit-controls {
+            display: flex;
+        }
+        
+        .edit-controls button {
+            padding: 6px 10px;
+            font-size: 11px;
+        }
+        
+        .timetable-controls button, .admit-card-controls button {
+            padding: 8px 12px;
+            font-size: 12px;
+            margin: 0 5px;
+        }
+        
+        .add-row-btn, .add-field-btn, .add-column-btn {
+            background-color: #27ae60;
+        }
+        
+        .add-row-btn:hover, .add-field-btn:hover, .add-column-btn:hover {
+            background-color: #219653;
+        }
+        
+        .delete-row-btn, .delete-field-btn, .delete-column-btn {
+            background-color: #e74c3c;
+        }
+        
+        .delete-row-btn:hover, .delete-field-btn:hover, .delete-column-btn:hover {
+            background-color: #c0392b;
+        }
+        
+        .timetable-controls, .admit-card-controls {
+            padding: 8px;
+            text-align: center;
+            border-top: 1px solid #ddd;
+            display: none;
+            background-color: #f9f9f9;
+        }
+        
+        .edit-mode .timetable-controls,
+        .edit-mode .admit-card-controls {
+            display: block;
+        }
+        
+        /* Delete buttons in timetable and admit card */
+        .delete-column-btn, .delete-row-btn, .delete-field-btn {
+            margin-left: 5px;
+            padding: 2px 6px;
+            font-size: 10px;
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 2px;
+            cursor: pointer;
+        }
+        
+        /* Admit card field controls */
+        .admit-card-field-controls {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="controls">
+        <button id="editBtn">Edit Mode</button>
+        <button id="saveBtn">Save Record</button>
+        <button id="newBtn">New Record</button>
+        <button id="printBtn">Print All Records</button>
+        <button id="clearStorageBtn" class="clear-storage-btn">Clear All Data</button>
+        
+        <label for="recordSelect">Select Record:</label>
+        <select id="recordSelect">
+            <option value="current">Current Record</option>
+        </select>
+    </div>
+    
+    <div class="json-upload-section">
+        <h3>Data JSON</h3>
+        <div class="json-textarea-container">
+            <label for="timetableJson">Examination Timetable JSON:</label>
+            <textarea id="timetableJson" placeholder='Paste JSON for timetable here'></textarea>
+            <button class="copy-json-btn" data-target="timetableJson">Copy</button>
+        </div>
+        <div class="json-textarea-container">
+            <label for="recordsJson">Admit Card Records JSON:</label>
+            <textarea id="recordsJson" placeholder='Paste JSON for records here'></textarea>
+            <button class="copy-json-btn" data-target="recordsJson">Copy</button>
+        </div>
+        <div class="json-upload-buttons">
+            <button id="syncJsonBtn">Sync JSON with Current Data</button>
+            <button id="applyJsonBtn">Apply JSON to Current Data</button>
+        </div>
+    </div>
+    
+    <div class="main-container">
+        <div class="normal-view">
+            <div class="a4-container" id="a4Container">
+                <!-- Single Card -->
+                <div class="card">
+                    <div class="header">
+                        <h1 class="editable" data-field="schoolName">हेरा गर्ल्स जूनियर हाई स्कूल, खासपुर, टाण्डा-अम्बेडकर नगर</h1>
+                        <h2 class="editable" data-field="examTitle">Quarterly Examination Time Table: September-October 2024</h2>
+                    </div>
+                    
+                    <div class="content">
+                        <div class="timetable-section">
+                            <div class="section-title">Examination Timetable</div>
+                            <div class="table-container">
+                                <table id="timetableTable">
+                                    <thead id="timetableHead">
+                                        <!-- Timetable headers will be populated by JavaScript -->
+                                    </thead>
+                                    <tbody id="timetableBody">
+                                        <!-- Timetable rows will be populated by JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="timetable-controls">
+                                <button class="add-row-btn" id="addTimetableRow">Add Row</button>
+                                <button class="add-column-btn" id="addTimetableColumn">Add Column</button>
+                            </div>
+                        </div>
+                        
+                        <div class="admit-card-section">
+                            <div class="section-title">प्रवेश पत्र (Admit Card)</div>
+                            <div class="student-info" id="admitCardFields">
+                                <!-- Admit card fields will be populated by JavaScript -->
+                            </div>
+                            <div class="admit-card-controls">
+                                <button class="add-field-btn" id="addAdmitCardField">Add Field</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="footer editable" data-field="footerText">
+                        &copy; 2024 हेरा गर्ल्स जूनियर हाई स्कूल | All Rights Reserved
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="records-list" id="recordsList">
+            <h3>Saved Records</h3>
+            <div id="recordsContainer">
+                <!-- Records will be listed here -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Print preview container for two cards per page -->
+    <div class="print-preview" id="printPreview">
+        <!-- This will be populated by JavaScript when printing -->
+    </div>
+
+    <script>
+        // Sample timetable data - COMMON FOR ALL RECORDS
+        let timetableData = {
+            headers: ["दिनांक (Date)", "कक्षा (Class) 5 से (to) 8", "कक्षा (Class) 9 & 10", "कक्षा (Class) 11 & 12"],
+            rows: [
+                { date: "30-09-2024", subjects: ["हिंदी (Hindi)", "हिंदी (Hindi)", "हिंदी (Hindi)"] },
+                { date: "01-10-2024", subjects: ["अंग्रेजी (English)", "अंग्रेजी (English)", "अंग्रेजी (English)"] },
+                { date: "03-10-2024", subjects: ["उर्दू (Urdu)", "उर्दू (Urdu)", "शारीरिक शि. / भूगोल"] },
+                { date: "04-10-2024", subjects: ["कला", "गृहविज्ञान / उर्दू", "गृहविज्ञान / जंतु जीव / रसायन वि."] },
+                { date: "05-10-2024", subjects: ["विज्ञान", "गणित", "समाजशास्त्र"] },
+                { date: "07-10-2024", subjects: ["गणित", "विज्ञान", "गणित"] },
+                { date: "08-10-2024", subjects: ["सा० विज्ञान", "अंग्रेजी", "---"] },
+                { date: "09-10-2024", subjects: ["कला", "सा० विज्ञान", "भौतिक शि०"] }
+            ]
+        };
+
+        // Current record data
+        let currentRecord = {
+            id: Date.now(),
+            schoolName: "हेरा गर्ल्स जूनियर हाई स्कूल, खासपुर, टाण्डा-अम्बेडकर नगर",
+            examTitle: "Quarterly Examination Time Table: September-October 2024",
+            footerText: "&copy; 2024 हेरा गर्ल्स जूनियर हाई स्कूल | All Rights Reserved",
+            admitCardDetails: [
+                { label: "छात्रा का नाम (Student's Name)", value: "कुमारी अनुष्का" },
+                { label: "पिता का नाम (Father's Name)", value: "....................." },
+                { label: "माता का नाम (Mother's Name)", value: "....................." },
+                { label: "कक्षा (Class)", value: "..........." },
+                { label: "रोल नंबर (Roll Number)", value: "21" },
+                { label: "विद्यालय का नाम (School Name)", value: "हेरा गर्ल्स जू० हा० स्कूल, खासपुर, टाण्डा-अम्बेडकर नगर" }
+            ]
+        };
+
+        // All records
+        let records = [];
+
+        // DOM elements
+        const editBtn = document.getElementById('editBtn');
+        const saveBtn = document.getElementById('saveBtn');
+        const newBtn = document.getElementById('newBtn');
+        const printBtn = document.getElementById('printBtn');
+        const clearStorageBtn = document.getElementById('clearStorageBtn');
+        const recordSelect = document.getElementById('recordSelect');
+        const a4Container = document.getElementById('a4Container');
+        const printPreview = document.getElementById('printPreview');
+        const recordsContainer = document.getElementById('recordsContainer');
+        const timetableHead = document.getElementById('timetableHead');
+        const timetableBody = document.getElementById('timetableBody');
+        const timetableJson = document.getElementById('timetableJson');
+        const recordsJson = document.getElementById('recordsJson');
+        const syncJsonBtn = document.getElementById('syncJsonBtn');
+        const applyJsonBtn = document.getElementById('applyJsonBtn');
+        const addTimetableRowBtn = document.getElementById('addTimetableRow');
+        const addTimetableColumnBtn = document.getElementById('addTimetableColumn');
+        const addAdmitCardFieldBtn = document.getElementById('addAdmitCardField');
+        const admitCardFields = document.getElementById('admitCardFields');
+
+        // Initialize the application
+        function init() {
+            // Load records from localStorage
+            const savedRecords = localStorage.getItem('admitCardRecords');
+            if (savedRecords) {
+                records = JSON.parse(savedRecords);
+                updateRecordSelect();
+                displayRecordsList();
+            }
+            
+            // Load timetable from localStorage - with proper error handling
+            const savedTimetable = localStorage.getItem('commonTimetable');
+            if (savedTimetable) {
+                try {
+                    timetableData = JSON.parse(savedTimetable);
+                    // Validate the structure
+                    if (!timetableData.headers || !timetableData.rows) {
+                        throw new Error('Invalid timetable structure');
+                    }
+                } catch (error) {
+                    console.error('Error loading timetable data:', error);
+                    // Reset to default timetable data
+                    timetableData = {
+                        headers: ["दिनांक (Date)", "कक्षा (Class) 5 से (to) 8", "कक्षा (Class) 9 & 10", "कक्षा (Class) 11 & 12"],
+                        rows: [
+                            { date: "30-09-2024", subjects: ["हिंदी (Hindi)", "हिंदी (Hindi)", "हिंदी (Hindi)"] },
+                            { date: "01-10-2024", subjects: ["अंग्रेजी (English)", "अंग्रेजी (English)", "अंग्रेजी (English)"] },
+                            { date: "03-10-2024", subjects: ["उर्दू (Urdu)", "उर्दू (Urdu)", "शारीरिक शि. / भूगोल"] },
+                            { date: "04-10-2024", subjects: ["कला", "गृहविज्ञान / उर्दू", "गृहविज्ञान / जंतु जीव / रसायन वि."] },
+                            { date: "05-10-2024", subjects: ["विज्ञान", "गणित", "समाजशास्त्र"] },
+                            { date: "07-10-2024", subjects: ["गणित", "विज्ञान", "गणित"] },
+                            { date: "08-10-2024", subjects: ["सा० विज्ञान", "अंग्रेजी", "---"] },
+                            { date: "09-10-2024", subjects: ["कला", "सा० विज्ञान", "भौतिक शि०"] }
+                        ]
+                    };
+                }
+            }
+            
+            // Populate timetable and admit card fields
+            populateTimetable();
+            populateAdmitCardDetails();
+            
+            // Set up event listeners
+            editBtn.addEventListener('click', toggleEditMode);
+            saveBtn.addEventListener('click', saveRecord);
+            newBtn.addEventListener('click', createNewRecord);
+            printBtn.addEventListener('click', printAllRecords);
+            clearStorageBtn.addEventListener('click', clearLocalStorage);
+            recordSelect.addEventListener('change', loadRecord);
+            syncJsonBtn.addEventListener('click', syncJsonWithData);
+            applyJsonBtn.addEventListener('click', applyJsonToData);
+            addTimetableRowBtn.addEventListener('click', addTimetableRow);
+            addTimetableColumnBtn.addEventListener('click', addTimetableColumn);
+            addAdmitCardFieldBtn.addEventListener('click', addAdmitCardDetail);
+            
+            // Add copy JSON button event listeners
+            document.querySelectorAll('.copy-json-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const targetId = this.getAttribute('data-target');
+                    copyJsonToClipboard(targetId);
+                });
+            });
+            
+            // Make elements editable when in edit mode
+            document.addEventListener('input', handleEditableInput);
+            
+            // Update display with current data
+            updateDisplay();
+            
+            // Sync JSON with current data initially
+            syncJsonWithData();
+        }
+
+        // Copy JSON to clipboard
+        function copyJsonToClipboard(textareaId) {
+            const textarea = document.getElementById(textareaId);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                // Show feedback
+                const originalText = event.target.textContent;
+                event.target.textContent = 'Copied!';
+                setTimeout(() => {
+                    event.target.textContent = originalText;
+                }, 1000);
+            } catch (err) {
+                console.error('Failed to copy text: ', err);
+            }
+        }
+
+        // Toggle edit mode
+        function toggleEditMode() {
+            a4Container.classList.toggle('edit-mode');
+            const isEditMode = a4Container.classList.contains('edit-mode');
+            
+            // Re-render timetable and admit card to show/hide delete buttons
+            populateTimetable();
+            populateAdmitCardDetails();
+            
+            // Toggle contenteditable attribute for regular fields
+            document.querySelectorAll('.editable').forEach(element => {
+                element.setAttribute('contenteditable', isEditMode);
+            });
+            
+            // Toggle contenteditable for timetable cells
+            const timetableCells = document.querySelectorAll('#timetableBody td');
+            timetableCells.forEach(cell => {
+                cell.setAttribute('contenteditable', isEditMode);
+            });
+            
+            // Toggle contenteditable for timetable headers (except the first one which is date)
+            const timetableHeaders = document.querySelectorAll('#timetableHead th:not(:first-child)');
+            timetableHeaders.forEach(header => {
+                header.setAttribute('contenteditable', isEditMode);
+            });
+            
+            // Toggle contenteditable for admit card details
+            const admitCardValues = document.querySelectorAll('.admit-card-value');
+            admitCardValues.forEach(value => {
+                value.setAttribute('contenteditable', isEditMode);
+            });
+            
+            // Toggle contenteditable for admit card labels
+            const admitCardLabels = document.querySelectorAll('.admit-card-label');
+            admitCardLabels.forEach(label => {
+                label.setAttribute('contenteditable', isEditMode);
+            });
+            
+            if (isEditMode) {
+                editBtn.textContent = 'View Mode';
+            } else {
+                editBtn.textContent = 'Edit Mode';
+                // Sync JSON when switching to view mode
+                syncJsonWithData();
+            }
+        }
+
+        // Handle input in editable fields
+        function handleEditableInput(e) {
+            if (a4Container.classList.contains('edit-mode')) {
+                // Handle regular fields
+                if (e.target.classList.contains('editable')) {
+                    const field = e.target.getAttribute('data-field');
+                    if (field) {
+                        currentRecord[field] = e.target.textContent;
+                    }
+                }
+                
+                // Handle timetable headers
+                if (e.target.tagName === 'TH' && e.target.parentElement.parentElement === timetableHead) {
+                    const headerIndex = Array.from(e.target.parentElement.children).indexOf(e.target);
+                    if (headerIndex > 0) { // Skip the date header
+                        timetableData.headers[headerIndex] = e.target.textContent;
+                        localStorage.setItem('commonTimetable', JSON.stringify(timetableData));
+                    }
+                }
+                
+                // Handle timetable cells
+                if (e.target.tagName === 'TD' && e.target.parentElement.parentElement === timetableBody) {
+                    const rowIndex = Array.from(timetableBody.children).indexOf(e.target.parentElement);
+                    const cellIndex = Array.from(e.target.parentElement.children).indexOf(e.target);
+                    
+                    // Update the common timetable data
+                    if (rowIndex >= 0 && rowIndex < timetableData.rows.length && cellIndex > 0) {
+                        timetableData.rows[rowIndex].subjects[cellIndex-1] = e.target.textContent;
+                        localStorage.setItem('commonTimetable', JSON.stringify(timetableData));
+                    }
+                }
+                
+                // Handle admit card details
+                if (e.target.classList.contains('admit-card-value')) {
+                    const detailIndex = Array.from(e.target.parentElement.parentElement.children).indexOf(e.target.parentElement);
+                    if (detailIndex >= 0 && detailIndex < currentRecord.admitCardDetails.length) {
+                        currentRecord.admitCardDetails[detailIndex].value = e.target.textContent;
+                    }
+                }
+                
+                // Handle admit card labels
+                if (e.target.classList.contains('admit-card-label')) {
+                    const detailIndex = Array.from(e.target.parentElement.parentElement.children).indexOf(e.target.parentElement);
+                    if (detailIndex >= 0 && detailIndex < currentRecord.admitCardDetails.length) {
+                        currentRecord.admitCardDetails[detailIndex].label = e.target.textContent;
+                    }
+                }
+            }
+        }
+
+        // Populate timetable with data
+        function populateTimetable() {
+            timetableHead.innerHTML = '';
+            timetableBody.innerHTML = '';
+            
+            // Check if timetableData.headers exists and is an array
+            if (!timetableData.headers || !Array.isArray(timetableData.headers)) {
+                console.error('timetableData.headers is not properly defined:', timetableData.headers);
+                // Initialize with default headers if not defined
+                timetableData.headers = ["दिनांक (Date)", "कक्षा (Class) 5 से (to) 8", "कक्षा (Class) 9 & 10", "कक्षा (Class) 11 & 12"];
+            }
+            
+            // Check if timetableData.rows exists
+            if (!timetableData.rows || !Array.isArray(timetableData.rows)) {
+                console.error('timetableData.rows is not properly defined:', timetableData.rows);
+                // Initialize with default rows if not defined
+                timetableData.rows = [
+                    { date: "30-09-2024", subjects: ["हिंदी (Hindi)", "हिंदी (Hindi)", "हिंदी (Hindi)"] },
+                    { date: "01-10-2024", subjects: ["अंग्रेजी (English)", "अंग्रेजी (English)", "अंग्रेजी (English)"] },
+                    { date: "03-10-2024", subjects: ["उर्दू (Urdu)", "उर्दू (Urdu)", "शारीरिक शि. / भूगोल"] },
+                    { date: "04-10-2024", subjects: ["कला", "गृहविज्ञान / उर्दू", "गृहविज्ञान / जंतु जीव / रसायन वि."] },
+                    { date: "05-10-2024", subjects: ["विज्ञान", "गणित", "समाजशास्त्र"] },
+                    { date: "07-10-2024", subjects: ["गणित", "विज्ञान", "गणित"] },
+                    { date: "08-10-2024", subjects: ["सा० विज्ञान", "अंग्रेजी", "---"] },
+                    { date: "09-10-2024", subjects: ["कला", "सा० विज्ञान", "भौतिक शि०"] }
+                ];
+            }
+            
+            // Create header row
+            const headerRow = document.createElement('tr');
+            timetableData.headers.forEach((header, index) => {
+                const th = document.createElement('th');
+                th.textContent = header;
+                th.className = 'editable';
+                if (index === 0) {
+                    th.setAttribute('data-field', 'dateHeader');
+                }
+                
+                // Add delete button for columns (except date column) only in edit mode
+                if (index > 0 && a4Container.classList.contains('edit-mode')) {
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.className = 'delete-column-btn';
+                    deleteBtn.textContent = 'X';
+                    deleteBtn.setAttribute('data-index', index);
+                    deleteBtn.addEventListener('click', function() {
+                        deleteTimetableColumn(index);
+                    });
+                    th.appendChild(deleteBtn);
+                }
+                
+                headerRow.appendChild(th);
+            });
+            
+            // Add empty header for actions column in edit mode
+            if (a4Container.classList.contains('edit-mode')) {
+                const actionsTh = document.createElement('th');
+                actionsTh.textContent = 'Actions';
+                headerRow.appendChild(actionsTh);
+            }
+            
+            timetableHead.appendChild(headerRow);
+            
+            // Create data rows
+            timetableData.rows.forEach((row, rowIndex) => {
+                const tr = document.createElement('tr');
+                
+                // Date cell
+                const dateTd = document.createElement('td');
+                dateTd.textContent = row.date;
+                dateTd.className = 'editable';
+                tr.appendChild(dateTd);
+                
+                // Subject cells - ensure subjects array exists
+                const subjects = row.subjects || [];
+                subjects.forEach((subject, colIndex) => {
+                    const subjectTd = document.createElement('td');
+                    subjectTd.textContent = subject;
+                    subjectTd.className = 'editable';
+                    tr.appendChild(subjectTd);
+                });
+                
+                // Add delete button for rows in edit mode
+                if (a4Container.classList.contains('edit-mode')) {
+                    const deleteTd = document.createElement('td');
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.className = 'delete-row-btn';
+                    deleteBtn.textContent = 'X';
+                    deleteBtn.setAttribute('data-index', rowIndex);
+                    deleteBtn.addEventListener('click', function() {
+                        deleteTimetableRow(rowIndex);
+                    });
+                    deleteTd.appendChild(deleteBtn);
+                    tr.appendChild(deleteTd);
+                }
+                
+                timetableBody.appendChild(tr);
+            });
+        }
+
+        // Add a new row to the timetable
+        function addTimetableRow() {
+            const newRow = {
+                date: "New Date",
+                subjects: Array(timetableData.headers.length - 1).fill("New Subject")
+            };
+            
+            timetableData.rows.push(newRow);
+            localStorage.setItem('commonTimetable', JSON.stringify(timetableData));
+            populateTimetable();
+        }
+
+        // Delete a row from the timetable
+        function deleteTimetableRow(index) {
+            if (timetableData.rows.length > 1) {
+                timetableData.rows.splice(index, 1);
+                localStorage.setItem('commonTimetable', JSON.stringify(timetableData));
+                populateTimetable();
+            } else {
+                alert("Cannot delete the last row.");
+            }
+        }
+
+        // Add a new column to the timetable
+        function addTimetableColumn() {
+            timetableData.headers.push("New Class");
+            
+            // Add empty subject for each row in the new column
+            timetableData.rows.forEach(row => {
+                row.subjects.push("New Subject");
+            });
+            
+            localStorage.setItem('commonTimetable', JSON.stringify(timetableData));
+            populateTimetable();
+        }
+
+        // Delete a column from the timetable
+        function deleteTimetableColumn(index) {
+            if (timetableData.headers.length > 2) { // Keep at least date and one class column
+                timetableData.headers.splice(index, 1);
+                
+                // Remove the corresponding subject from each row
+                timetableData.rows.forEach(row => {
+                    row.subjects.splice(index-1, 1);
+                });
+                
+                localStorage.setItem('commonTimetable', JSON.stringify(timetableData));
+                populateTimetable();
+            } else {
+                alert("Cannot delete the last class column.");
+            }
+        }
+
+        // Populate admit card details - FIXED: Added delete buttons similar to timetable
+        function populateAdmitCardDetails() {
+            admitCardFields.innerHTML = '';
+            
+            currentRecord.admitCardDetails.forEach((detail, index) => {
+                const detailRow = document.createElement('div');
+                detailRow.className = 'info-row';
+                
+                // Create delete button for admit card fields (similar to timetable)
+                const deleteButton = a4Container.classList.contains('edit-mode') ? 
+                    `<div class="admit-card-field-controls">
+                        <button class="delete-field-btn" data-index="${index}">X</button>
+                    </div>` : '';
+                
+                detailRow.innerHTML = `
+                    <div class="info-label editable admit-card-label">${detail.label}</div>
+                    <div class="info-value editable admit-card-value">${detail.value}</div>
+                    ${deleteButton}
+                `;
+                admitCardFields.appendChild(detailRow);
+            });
+            
+            // Add signature area
+            const signatureArea = document.createElement('div');
+            signatureArea.className = 'signature-area';
+            signatureArea.innerHTML = `
+                <div class="principal-signature">
+                    <div>प्रधानाचार्या (Principal)</div>
+                    <div class="signature-line"></div>
+                </div>
+            `;
+            admitCardFields.appendChild(signatureArea);
+            
+            // Add event listeners for delete buttons
+            document.querySelectorAll('.delete-field-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    deleteAdmitCardDetail(index);
+                });
+            });
+        }
+
+        // Add a new detail to the admit card
+        function addAdmitCardDetail() {
+            currentRecord.admitCardDetails.push({
+                label: "New Field",
+                value: "New Value"
+            });
+            populateAdmitCardDetails();
+        }
+
+        // Delete a detail from the admit card
+        function deleteAdmitCardDetail(index) {
+            if (currentRecord.admitCardDetails.length > 1) {
+                currentRecord.admitCardDetails.splice(index, 1);
+                populateAdmitCardDetails();
+            } else {
+                alert("Cannot delete the last field.");
+            }
+        }
+
+        // Save current record
+        function saveRecord() {
+            const existingIndex = records.findIndex(r => r.id === currentRecord.id);
+            
+            if (existingIndex !== -1) {
+                records[existingIndex] = {...currentRecord};
+            } else {
+                records.push({...currentRecord});
+            }
+            
+            localStorage.setItem('admitCardRecords', JSON.stringify(records));
+            updateRecordSelect();
+            displayRecordsList();
+            syncJsonWithData();
+            alert('Record saved successfully!');
+        }
+
+        // Create new record
+        function createNewRecord() {
+            const newId = Date.now();
+            const newRecord = {
+                id: newId,
+                schoolName: "हेरा गर्ल्स जूनियर हाई स्कूल, खासपुर, टाण्डा-अम्बेडकर नगर",
+                examTitle: "Quarterly Examination Time Table: September-October 2024",
+                footerText: "&copy; 2024 हेरा गर्ल्स जूनियर हाई स्कूल | All Rights Reserved",
+                admitCardDetails: [
+                    { label: "छात्रा का नाम (Student's Name)", value: "कुमारी अनुष्का" },
+                    { label: "पिता का नाम (Father's Name)", value: "....................." },
+                    { label: "माता का नाम (Mother's Name)", value: "....................." },
+                    { label: "कक्षा (Class)", value: "..........." },
+                    { label: "रोल नंबर (Roll Number)", value: (records.length + 1).toString() },
+                    { label: "विद्यालय का नाम (School Name)", value: "हेरा गर्ल्स जू० हा० स्कूल, खासपुर, टाण्डा-अम्बेडकर नगर" }
+                ]
+            };
+            
+            records.push(newRecord);
+            localStorage.setItem('admitCardRecords', JSON.stringify(records));
+            currentRecord = {...newRecord};
+            updateDisplay();
+            updateRecordSelect();
+            displayRecordsList();
+            syncJsonWithData();
+            alert('New record created and saved!');
+        }
+
+        // Load selected record
+        function loadRecord() {
+            const recordId = recordSelect.value;
+            if (recordId === 'current') return;
+            
+            const record = records.find(r => r.id.toString() === recordId);
+            if (record) {
+                currentRecord = {...record};
+                updateDisplay();
+            }
+        }
+
+        // Update record select dropdown
+        function updateRecordSelect() {
+            recordSelect.innerHTML = '<option value="current">Current Record</option>';
+            records.forEach(record => {
+                const option = document.createElement('option');
+                option.value = record.id;
+                
+                const admitCardDetails = record.admitCardDetails || [];
+                const studentNameDetail = admitCardDetails.find(detail => 
+                    detail.label && (detail.label.includes("छात्रा का नाम") || detail.label.includes("Student's Name")));
+                const studentName = studentNameDetail ? studentNameDetail.value : "Unknown";
+                
+                const classRollDetail = admitCardDetails.find(detail => 
+                    detail.label && (detail.label.includes("कक्षा") || detail.label.includes("Class")));
+                const classRoll = classRollDetail ? classRollDetail.value : "Unknown";
+                
+                option.textContent = `${studentName} (${classRoll})`;
+                recordSelect.appendChild(option);
+            });
+        }
+
+        // Display records list
+        function displayRecordsList() {
+            recordsContainer.innerHTML = '';
+            
+            if (records.length === 0) {
+                recordsContainer.innerHTML = '<p>No records saved yet.</p>';
+                return;
+            }
+            
+            records.forEach(record => {
+                const admitCardDetails = record.admitCardDetails || [];
+                const studentNameDetail = admitCardDetails.find(detail => 
+                    detail.label && (detail.label.includes("छात्रा का नाम") || detail.label.includes("Student's Name")));
+                const studentName = studentNameDetail ? studentNameDetail.value : "Unknown";
+                
+                const classRollDetail = admitCardDetails.find(detail => 
+                    detail.label && (detail.label.includes("कक्षा") || detail.label.includes("Class")));
+                const classRoll = classRollDetail ? classRollDetail.value : "Unknown";
+                
+                const recordItem = document.createElement('div');
+                recordItem.className = 'record-item';
+                recordItem.innerHTML = `
+                    <div>
+                        <strong>${studentName}</strong> - ${classRoll}
+                    </div>
+                    <div>
+                        <button onclick="loadRecordById(${record.id})">Load</button>
+                        <button onclick="deleteRecord(${record.id})">Delete</button>
+                    </div>
+                `;
+                recordsContainer.appendChild(recordItem);
+            });
+        }
+
+        // Load record by ID (for use in onclick)
+        window.loadRecordById = function(id) {
+            const record = records.find(r => r.id === id);
+            if (record) {
+                currentRecord = {...record};
+                updateDisplay();
+                recordSelect.value = id;
+            }
+        };
+
+        // Delete record
+        window.deleteRecord = function(id) {
+            if (confirm('Are you sure you want to delete this record?')) {
+                records = records.filter(r => r.id !== id);
+                localStorage.setItem('admitCardRecords', JSON.stringify(records));
+                updateRecordSelect();
+                displayRecordsList();
+                
+                if (currentRecord.id === id) {
+                    createNewRecord();
+                }
+            }
+        };
+
+        // Update display with current record data
+        function updateDisplay() {
+            document.querySelectorAll('.editable').forEach(element => {
+                const field = element.getAttribute('data-field');
+                if (currentRecord[field] !== undefined) {
+                    element.textContent = currentRecord[field];
+                }
+            });
+            
+            populateAdmitCardDetails();
+        }
+
+        // Print all records with two per page - FIXED: Admit card first, then timetable
+        function printAllRecords() {
+            if (records.length === 0) {
+                alert('No records to print. Please save at least one record.');
+                return;
+            }
+            
+            printPreview.innerHTML = '';
+            
+            for (let i = 0; i < records.length; i += 2) {
+                const pageContainer = document.createElement('div');
+                pageContainer.className = 'print-page';
+                
+                // First record on the page
+                const card1 = createCardForPrint(records[i]);
+                pageContainer.appendChild(card1);
+                
+                // Second record on the page (if exists)
+                if (i + 1 < records.length) {
+                    const card2 = createCardForPrint(records[i + 1]);
+                    pageContainer.appendChild(card2);
+                }
+                
+                printPreview.appendChild(pageContainer);
+            }
+            
+            // Show print preview and hide other elements
+            printPreview.style.display = 'block';
+            document.querySelector('.normal-view').style.display = 'none';
+            document.querySelector('.controls').style.display = 'none';
+            document.querySelector('.records-list').style.display = 'none';
+            document.querySelector('.json-upload-section').style.display = 'none';
+            
+            // Trigger print
+            window.print();
+            
+            // Restore normal view after printing
+            setTimeout(() => {
+                printPreview.style.display = 'none';
+                document.querySelector('.normal-view').style.display = 'block';
+                document.querySelector('.controls').style.display = 'flex';
+                document.querySelector('.records-list').style.display = 'block';
+                document.querySelector('.json-upload-section').style.display = 'flex';
+            }, 100);
+        }
+
+        // Create a card element for printing - FIXED: Admit card first, then timetable
+        function createCardForPrint(record) {
+    const card = document.createElement('div');
+    card.className = 'print-card';
+    
+    // Generate timetable HTML for exactly 8 rows
+    const timetableHTML = timetableData.rows.map(row => `
+        <tr>
+            <td>${row.date}</td>
+            ${(row.subjects || []).map(subject => `<td>${subject}</td>`).join('')}
+        </tr>
+    `).join('');
+    
+    // Generate exactly 6 admit card fields + principal signature
+    const admitCardDetailsHTML = (record.admitCardDetails || []).map(detail => `
+        <div class="info-row">
+            <div class="info-label">${detail.label}</div>
+            <div class="info-value">${detail.value}</div>
+        </div>
+    `).join('');
+    
+    card.innerHTML = `
+        <div class="header">
+            <h1>${record.schoolName}</h1>
+            <h2>${record.examTitle}</h2>
+        </div>
+        
+        <div class="content">
+            <div class="admit-card-section">
+                <div class="section-title">प्रवेश पत्र (Admit Card)</div>
+                <div class="student-info">
+                    ${admitCardDetailsHTML}
+                    <div class="signature-area">
+                        <div class="principal-signature">
+                            <div>प्रधानाचार्या (Principal)</div>
+                            <div class="signature-line"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="timetable-section">
+                <div class="section-title">Examination Timetable</div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                ${timetableData.headers.map(header => `<th>${header}</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${timetableHTML}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            ${record.footerText}
+        </div>
+    `;
+    
+    return card;
+}
+
+        // Sync JSON textareas with current data
+        function syncJsonWithData() {
+            // Update timetable JSON
+            timetableJson.value = JSON.stringify(timetableData, null, 2);
+            
+            // Update records JSON
+            recordsJson.value = JSON.stringify(records, null, 2);
+            
+            alert('JSON synchronized with current data!');
+        }
+
+        // Apply JSON from textareas to current data
+        function applyJsonToData() {
+            try {
+                // Apply timetable JSON
+                if (timetableJson.value.trim()) {
+                    const newTimetable = JSON.parse(timetableJson.value);
+                    if (newTimetable.headers && newTimetable.rows) {
+                        timetableData = newTimetable;
+                        localStorage.setItem('commonTimetable', JSON.stringify(timetableData));
+                        populateTimetable();
+                    } else {
+                        throw new Error('Invalid timetable JSON structure');
+                    }
+                }
+                
+                // Apply records JSON
+                if (recordsJson.value.trim()) {
+                    const newRecords = JSON.parse(recordsJson.value);
+                    if (Array.isArray(newRecords)) {
+                        records = newRecords;
+                        localStorage.setItem('admitCardRecords', JSON.stringify(records));
+                        updateRecordSelect();
+                        displayRecordsList();
+                        
+                        if (records.length > 0) {
+                            currentRecord = {...records[0]};
+                            updateDisplay();
+                        }
+                    } else {
+                        throw new Error('Records must be an array');
+                    }
+                }
+                
+                alert('JSON applied successfully!');
+            } catch (error) {
+                alert('Error applying JSON: ' + error.message);
+            }
+        }
+
+        // Clear local storage
+        function clearLocalStorage() {
+            if (confirm('Are you sure you want to clear all data? This action cannot be undone.')) {
+                localStorage.removeItem('admitCardRecords');
+                localStorage.removeItem('commonTimetable');
+                
+                // Reset data
+                records = [];
+                timetableData = {
+                    headers: ["दिनांक (Date)", "कक्षा (Class) 5 से (to) 8", "कक्षा (Class) 9 & 10", "कक्षा (Class) 11 & 12"],
+                    rows: [
+                        { date: "30-09-2024", subjects: ["हिंदी (Hindi)", "हिंदी (Hindi)", "हिंदी (Hindi)"] },
+                        { date: "01-10-2024", subjects: ["अंग्रेजी (English)", "अंग्रेजी (English)", "अंग्रेजी (English)"] },
+                        { date: "03-10-2024", subjects: ["उर्दू (Urdu)", "उर्दू (Urdu)", "शारीरिक शि. / भूगोल"] },
+                        { date: "04-10-2024", subjects: ["कला", "गृहविज्ञान / उर्दू", "गृहविज्ञान / जंतु जीव / रसायन वि."] },
+                        { date: "05-10-2024", subjects: ["विज्ञान", "गणित", "समाजशास्त्र"] },
+                        { date: "07-10-2024", subjects: ["गणित", "विज्ञान", "गणित"] },
+                        { date: "08-10-2024", subjects: ["सा० विज्ञान", "अंग्रेजी", "---"] },
+                        { date: "09-10-2024", subjects: ["कला", "सा० विज्ञान", "भौतिक शि०"] }
+                    ]
+                };
+                
+                // Reset current record
+                currentRecord = {
+                    id: Date.now(),
+                    schoolName: "हेरा गर्ल्स जूनियर हाई स्कूल, खासपुर, टाण्डा-अम्बेडकर नगर",
+                    examTitle: "Quarterly Examination Time Table: September-October 2024",
+                    footerText: "&copy; 2024 हेरा गर्ल्स जूनियर हाई स्कूल | All Rights Reserved",
+                    admitCardDetails: [
+                        { label: "छात्रा का नाम (Student's Name)", value: "कुमारी अनुष्का" },
+                        { label: "पिता का नाम (Father's Name)", value: "....................." },
+                        { label: "माता का नाम (Mother's Name)", value: "....................." },
+                        { label: "कक्षा (Class)", value: "..........." },
+                        { label: "रोल नंबर (Roll Number)", value: "21" },
+                        { label: "विद्यालय का नाम (School Name)", value: "हेरा गर्ल्स जू० हा० स्कूल, खासपुर, टाण्डा-अम्बेडकर नगर" }
+                    ]
+                };
+                
+                // Update UI
+                updateDisplay();
+                updateRecordSelect();
+                displayRecordsList();
+                populateTimetable();
+                populateAdmitCardDetails();
+                syncJsonWithData();
+                
+                alert('All data has been cleared!');
+            }
+        }
+
+        // Initialize the application when the page loads
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
